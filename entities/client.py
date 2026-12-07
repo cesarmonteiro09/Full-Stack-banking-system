@@ -1,6 +1,6 @@
-#define Client class for handling client-related operations
+#define Account_holder class for handling client-related operations
 
-class Client:
+class Account_holder:
     
     def __init__(self, name: str, cpf: str):
         self.name = name
