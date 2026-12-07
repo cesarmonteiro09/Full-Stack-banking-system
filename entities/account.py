@@ -7,10 +7,10 @@ class Account(ABC):
     
     _total_accounts = 0  # Class variable to keep track of the total number of accounts
 
-    def __init__(self, id: int, account_holder: str):
+    def __init__(self, account_id: int, account_holder: str):
         
         # account number (protected attribute)
-        self._id = id
+        self._id = account_id
         
         # Refers to the account holder (protected attribute)
         self._account_holder = account_holder
@@ -62,9 +62,9 @@ class Account(ABC):
         
 class CheckingAccount(Account):
     
-    def __init__ (self, id: int, account_holder: str, overdraft_limit: float = 500.0):
+    def __init__ (self, account_id: int, account_holder: str, overdraft_limit: float = 500.0):
         
-        super().__init__(id, account_holder)
+        super().__init__(account_id, account_holder)
         
         self.overdraft_limit = overdraft_limit  # Overdraft limit for the checking account  
         
@@ -87,9 +87,9 @@ class CheckingAccount(Account):
         
 class SavingsAccount(Account):
     
-    def __init__(self, id: int, account_holder: str, interest_rate: float = 0.02):
+    def __init__(self, account_id: int, account_holder: str, interest_rate: float = 0.02):
         
-        super().__init__(id, account_holder)
+        super().__init__(account_id, account_holder)
         
         self.interest_rate = interest_rate  # Interest rate for the savings account
         
