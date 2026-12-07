@@ -7,10 +7,10 @@ class Account(ABC):
     
     _total_accounts = 0  # Class variable to keep track of the total number of accounts
 
-    def __init__(self, account_number: int, account_holder: str):
+    def __init__(self, id: int, account_holder: str):
         
         # account number (protected attribute)
-        self._account_number = account_number
+        self._id = id
         
         # Refers to the account holder (protected attribute)
         self._account_holder = account_holder
@@ -47,7 +47,7 @@ class Account(ABC):
     
     def transaction_history(self):
         """Return the transaction history of the account."""
-        print(f"Transaction History for Account {self._account_number}:")
+        print(f"Transaction History for Account {self._id}:")
         print(f"Account Holder: {self._account_holder}")
         print(f"Current Balance: ${self.balance:.2f}")
         print("Transactions:")
@@ -58,3 +58,54 @@ class Account(ABC):
         for data, transaction in self.history:
             print(f"{data.strftime('%Y-%m-%d %H:%M:%S')}: {transaction}")
         print("----------------------------------------------------\n")
+        
+        
+class CheckingAccount(Account):
+    
+    def __init__ (self, id: int, account_holder: str, overdraft_limit: float = 500.0):
+        
+        super().__init__(id, account_holder)
+        
+        self.overdraft_limit = overdraft_limit  # Overdraft limit for the checking account  
+        
+    def withdraw(self, amount: float):
+        """Withdraw a specified amount from the checking account, considering the overdraft limit."""
+        
+        if amount <= 0:
+            raise ValueError("Withdrawal amount must be positive.")
+        
+        if self.balance - amount < -self.overdraft_limit:
+            raise InsufficientFundsError(self.balance, amount)
+        
+        self.balance -= amount
+        self.history.append(f"Withdrew: ${amount:.2f} on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        
+    def deposit(self, amount: float):
+        """Deposit a specified amount into the checking account."""
+        
+        super().deposit(amount)  # Call the deposit method from the base class
+        
+class SavingsAccount(Account):
+    
+    def __init__(self, id: int, account_holder: str, interest_rate: float = 0.02):
+        
+        super().__init__(id, account_holder)
+        
+        self.interest_rate = interest_rate  # Interest rate for the savings account
+        
+    def withdraw(self, amount: float):
+        """Withdraw a specified amount from the savings account."""
+        
+        if amount <= 0:
+            raise ValueError("Withdrawal amount must be positive.")
+        
+        if self.balance < amount:
+            raise InsufficientFundsError(self.balance, amount)
+        
+        self.balance -= amount
+        self.history.append(f"Withdrew: ${amount:.2f} on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        
+    def deposit(self, amount: float):
+        """Deposit a specified amount into the savings account."""
+        
+        super().deposit(amount)  # Call the deposit method from the base class        
