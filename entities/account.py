@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
-from utils.execptions import InsufficientFundsError
+from utils.exceptions import InsufficientFundsError
 
 class Account(ABC):
     """Abstract base class representing a bank account."""
@@ -10,7 +10,7 @@ class Account(ABC):
     def __init__(self, account_id: int, account_holder: str):
         
         # account number (protected attribute)
-        self._id = account_id
+        self._account_id = account_id
         
         # Refers to the account holder (protected attribute)
         self._account_holder = account_holder
@@ -41,13 +41,14 @@ class Account(ABC):
         self.balance += amount
         self.history.append(f"Deposited: ${amount:.2f} on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     
+    @abstractmethod
     def withdraw(self, amount: float):
         """Abstract method to withdraw a specified amount from the account. Must be implemented by subclasses."""
         pass
     
     def transaction_history(self):
         """Return the transaction history of the account."""
-        print(f"Transaction History for Account {self._id}:")
+        print(f"Transaction History for Account number: {self._account_id}")
         print(f"Account Holder: {self._account_holder}")
         print(f"Current Balance: ${self.balance:.2f}")
         print("Transactions:")
