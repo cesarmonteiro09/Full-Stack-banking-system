@@ -2,7 +2,7 @@ from entities.client import Account_holder
 
 from entities.account import Account, CheckingAccount, SavingsAccount
 
-from utils.execptions import InsufficientFundsError, NonExistingAccountError
+from utils.exceptions import NonExistingAccountError
 
 class Bank:
     
@@ -14,14 +14,20 @@ class Bank:
         
         self._accounts = {}  # key: account ID, value: Account instance
         
+    @property
+    def clients(self):
+        """Return a list of all clients in the bank."""
+        
+        return self._clients
+        
     def add_client(self, name: str, cpf: str) -> Account_holder:
         """Add a new client to the bank."""
         
-        if cpf in self.clients:
+        if cpf in self._clients:
             raise ValueError(f"Client with CPF {cpf} already exists.")
         
         new_client = Account_holder(name, cpf)
-        self.clients[cpf] = new_client
+        self._clients[cpf] = new_client
         
         print(f"Client {name} with CPF {cpf} added successfully.")
         
