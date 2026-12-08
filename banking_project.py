@@ -1,17 +1,15 @@
 from operations.bank import Bank
 
-from utils.execptions import InsufficientFundsError, NonExistingAccountError
+from utils.exceptions import InsufficientFundsError, NonExistingAccountError
 
 def menu():
     print("\nWelcome to the Bank Management System")
     print("1. Add Client")
     print("2. Create Account")
-    print("3. Check Balance")
-    print("4. Deposit")
-    print("5. Withdraw")
-    print("6. Exit")
+    print("3. Access Account")
+    print("4. Exit")
     
-    return input("Please select an option: ")
+    return input("Please select an option: ").strip()
 
 def account_menu(bank: Bank):
     
@@ -22,48 +20,42 @@ def account_menu(bank: Bank):
         
         while True:
             
-            selection = menu()
+            print(f"\n--- Transaction History --- Account: {account._account_id} ---")
+            print(f"Name: {account._account_holder} | Balance: R${account.balance:.2f}")
+            print("1. Deposit")
+            print("2. Withdraw")
+            print("3. View Statement")
+            print("4. Return to Main Menu")
             
+            selection = input("Please select an option: ").strip()
+                       
             if selection == "1":
-                name = input("Enter client name: ")
-                cpf = input("Enter client CPF: ")
-                bank.add_client(name, cpf)
-            
-            elif selection == "2":
-                cpf = input("Enter client CPF: ")
-                client = bank.clients.get(cpf)
-                
-                if not client:
-                    print(f"No client found with CPF {cpf}.")
-                    continue
-                
-                account_type = input("Enter account type (checking/savings): ")
-                bank.create_account(client, account_type)
-                
-            elif selection == "3":
-                print(f"Account ID: {account.account_id}, Balance: {account.balance}")  
-            
-            elif selection == "4":
                 amount = float(input("Enter amount to deposit: "))
                 account.deposit(amount)
-                print(f"Deposited {amount}. New balance: {account.balance}")
-            
-            elif selection == "5":
-                amount = float(input("Enter amount to withdraw: "))
                 
+            elif selection == "2":
                 try:
+                    amount = float(input("Enter amount to withdraw: "))
                     account.withdraw(amount)
-                    print(f"Withdrew {amount}. New balance: {account.balance}")
                 except InsufficientFundsError as e:
-                    print(e)         
+                    print(f"Error: {e}")
+                    
+            elif selection == "3":
+                account.transaction_history()
             
-            elif selection == "6":
-                print("Exiting the system. Goodbye!")
-                break  
-            
+            elif selection == "4":
+                break
+                  
             else:
                 print("Invalid selection. Please try again.")
                 
+                
+    except NonExistingAccountError as e:
+        print(f"Error: {e}")
+    
+    except ValueError:
+        print("Invalid input. Please enter a valid account ID.")    
+                    
 def main():
     
     bank = Bank("Py Digital Bank")
@@ -79,7 +71,7 @@ def main():
         
         elif selection == "2":
             cpf = input("Enter client CPF: ")
-            client = bank.clients.get(cpf)
+            client = bank._clients.get(cpf)
             
             if not client:
                 print(f"No client found with CPF {cpf}.")
